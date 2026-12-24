@@ -21,7 +21,7 @@ open scoped Laplacian ContDiff
 abbrev R3 := EuclideanSpace ℝ (Fin 3)
 
 noncomputable def sphereMean (f : R3 → ℝ) (y : R3) (t : ℝ) : ℝ :=
-  ∫ ω : Metric.sphere (0 : R3) 1, f (y + t • (ω : R3)) ∂((volume : Measure R3).toSphere)
+  ∫ η : Metric.sphere (0 : R3) 1, f (y + t • (η : R3)) ∂((volume : Measure R3).toSphere)
 
 noncomputable def kirchhoffPressure (f : R3 → ℝ) (y : R3) (t : ℝ) : ℝ :=
   deriv (fun s => s * sphereMean f y s) t
