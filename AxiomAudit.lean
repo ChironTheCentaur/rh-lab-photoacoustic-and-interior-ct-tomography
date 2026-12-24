@@ -1,0 +1,13 @@
+/-
+Copyright 2026 Skyler Niedzielski.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+-/
+module
+
+public import Palomar.Solution
+
+#print axioms PhotoacousticAndInteriorCTChallenge.photoacoustic_fpr_exact_inversion_3D
+#print axioms PhotoacousticAndInteriorCTChallenge.photoacoustic_kirchhoff_wave_equation_3D
+#print axioms PhotoacousticAndInteriorCTChallenge.interior_ct_nonuniqueness_2D
+#print axioms PhotoacousticAndInteriorCTChallenge.helgason_support_theorem_2D
+#print axioms PhotoacousticAndInteriorCTChallenge.interior_ct_unique_recovery_known_subregion_2D

@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: 3D Photoacoustic Finch-Patch-Rakesh Inversion, Wave Equation & 2D Partial-Data Interior X-Ray CT
+  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization uniting exact 3D photoacoustic tomography (Finch-Patch-Rakesh 2004 Theorem 3 exact spherical-mean back-projection inversion formula and full 3D Kirchhoff wave equation with initial conditions) and 2D partial-data X-ray computed tomography (explicit smooth interior-problem non-uniqueness, Helgason 1965 convex support theorem, and Kudo-Courdurier-Noo-Defrise unique interior recovery from a known open subregion).'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - math.AP
+  - math.FA
+  msc2020:
+  - 44A12
+  - 35R30
+  - 35L05
+sources:
+- title: Determining a Function from Its Mean Values Over a Family of Spheres
+  authors:
+  - David Finch
+  - Sarah K. Patch
+  - Rakesh
+  type: paper
+  location: SIAM Journal on Mathematical Analysis 35 (2004), 1213-1240; doi:10.1137/s0036141002417814
+  relationship: adapts
+  author_endorsement: n/a
+  note: Formalizes Theorem 3 (exact inversion formula in R^3 for C^2 sources supported in ball 0 R) together with the 3D Kirchhoff wave equation and initial conditions.
+- title: The Radon transform on Euclidean spaces, compact two-point homogeneous spaces and Grassmann manifolds
+  authors:
+  - Sigurdur Helgason
+  type: paper
+  location: Acta Mathematica 113 (1965), 153-180; doi:10.1007/bf02391776
+  relationship: adapts
+  author_endorsement: n/a
+  note: Formalizes the planar Helgason support theorem for smooth compactly supported functions in R^2.
+- title: Tiny a priori knowledge solves the interior problem
+  authors:
+  - Hiroyuki Kudo
+  - Matias Courdurier
+  - Frederic Noo
+  - Michel Defrise
+  type: paper
+  location: 2007 IEEE Nuclear Science Symposium Conference Record, 4068-4075; doi:10.1109/nssmic.2007.4437021
+  relationship: adapts
+  author_endorsement: n/a
+  note: Formalizes both explicit interior-problem non-uniqueness without prior knowledge and unique interior recovery on an open disc from Radon data plus a known nonempty open subregion.
+completeness:
+  scope: complete
+  note: All five comparator theorems in Palomar/Solution.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0 and Mathlib v4.36.0.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Formalized Archimedes hat-box theorem, Newtonian potential Laplacian identity, exact 3D Finch-Patch-Rakesh spherical-mean inversion, 3D Kirchhoff wave equation, 2D interior tomography non-uniqueness, Helgason support theorem, and interior subregion unique recovery.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents.
+fidelity:
+  divergences: None between Palomar.Challenge and Palomar.Solution. Proves exact 3D Finch-Patch-Rakesh inversion (C^2 compactly supported in ball 0 R), 3D Kirchhoff wave equation (C^4_c), and 2D smooth compactly supported Radon support/interior theorems.
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
+alignment:
+  namespace: PhotoacousticAndInteriorCTChallenge
+  statements:
+  - source: Finch-Patch-Rakesh (2004, Theorem 3), exact 3D photoacoustic inversion from spherical means on partial B_R
+    lean: PhotoacousticAndInteriorCTChallenge.photoacoustic_fpr_exact_inversion_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates directly to PhotoacousticFPRInversionThree.fpr_inversion.
+  - source: 3D Kirchhoff photoacoustic wave equation p_tt = Delta p with initial data p(0) = 4 pi f and p_t(0) = 0
+    lean: PhotoacousticAndInteriorCTChallenge.photoacoustic_kirchhoff_wave_equation_3D
+    module: Palomar.Solution
+    status: proved
+    note: Combines kirchhoffPressure_wave, kirchhoffPressure_zero, sphere_mass, and deriv_kirchhoffPressure_zero.
+  - source: Planar interior CT non-uniqueness counterexample
+    lean: PhotoacousticAndInteriorCTChallenge.interior_ct_nonuniqueness_2D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates directly to InteriorTomography2D.interior_problem_nonuniqueness.
+  - source: Helgason (1965) support theorem for the 2D Radon transform
+    lean: PhotoacousticAndInteriorCTChallenge.helgason_support_theorem_2D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates directly to HelgasonSupport2D.helgason_support.
+  - source: Kudo-Courdurier-Noo-Defrise (2008) unique interior recovery from a known open subregion
+    lean: PhotoacousticAndInteriorCTChallenge.interior_ct_unique_recovery_known_subregion_2D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates directly to InteriorRecoveryKnownSubregion2D.interior_recovery_known_subregion.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 3 verbatim upstream Apache-2.0 modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+related_formalizations: []

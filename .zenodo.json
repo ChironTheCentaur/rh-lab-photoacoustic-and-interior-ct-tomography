@@ -1,0 +1,21 @@
+{
+  "title": "3D Photoacoustic Finch-Patch-Rakesh Inversion, Wave Equation & 2D Partial-Data Interior CT (Lean 4)",
+  "upload_type": "software",
+  "description": "Machine-checked Lean 4.36.0 formalization of Finch-Patch-Rakesh (2004) exact 3D photoacoustic inversion and the 3D Kirchhoff wave equation, together with 2D interior X-ray CT non-uniqueness, Helgason's support theorem, and Kudo-Courdurier-Noo-Defrise unique interior recovery from a known open subregion.",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "photoacoustic tomography",
+    "Finch-Patch-Rakesh",
+    "Radon transform",
+    "Helgason support theorem",
+    "interior tomography",
+    "inverse problems",
+    "formal verification"
+  ]
+}

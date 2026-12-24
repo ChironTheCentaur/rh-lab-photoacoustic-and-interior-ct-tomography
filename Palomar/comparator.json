@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "PhotoacousticAndInteriorCTChallenge.photoacoustic_fpr_exact_inversion_3D",
+    "PhotoacousticAndInteriorCTChallenge.photoacoustic_kirchhoff_wave_equation_3D",
+    "PhotoacousticAndInteriorCTChallenge.interior_ct_nonuniqueness_2D",
+    "PhotoacousticAndInteriorCTChallenge.helgason_support_theorem_2D",
+    "PhotoacousticAndInteriorCTChallenge.interior_ct_unique_recovery_known_subregion_2D"
+  ],
+  "definition_names": [
+    "PhotoacousticAndInteriorCTChallenge.sphereMean",
+    "PhotoacousticAndInteriorCTChallenge.kirchhoffPressure",
+    "PhotoacousticAndInteriorCTChallenge.fprData",
+    "PhotoacousticAndInteriorCTChallenge.fprBackProjection",
+    "PhotoacousticAndInteriorCTChallenge.radon",
+    "PhotoacousticAndInteriorCTChallenge.line",
+    "PhotoacousticAndInteriorCTChallenge.nsq"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
