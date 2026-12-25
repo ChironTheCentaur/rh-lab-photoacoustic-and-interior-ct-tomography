@@ -35,14 +35,14 @@ sources:
   relationship: adapts
   author_endorsement: n/a
   note: Formalizes the planar Helgason support theorem for smooth compactly supported functions in R^2.
-- title: Tiny a priori knowledge solves the interior problem
+- title: Tiny a priori knowledge solves the interior problem in computed tomography
   authors:
   - Hiroyuki Kudo
   - Matias Courdurier
   - Frederic Noo
   - Michel Defrise
   type: paper
-  location: 2007 IEEE Nuclear Science Symposium Conference Record, 4068-4075; doi:10.1109/nssmic.2007.4437021
+  location: Physics in Medicine & Biology 53 (2008), no. 9, 2207-2231; doi:10.1088/0031-9155/53/9/001
   relationship: adapts
   author_endorsement: n/a
   note: Formalizes both explicit interior-problem non-uniqueness without prior knowledge and unique interior recovery on an open disc from Radon data plus a known nonempty open subregion.
