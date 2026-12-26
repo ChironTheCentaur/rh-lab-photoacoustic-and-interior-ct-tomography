@@ -20,7 +20,10 @@ here only through the form of Kirchhoff's formula; no smoothness of `f` is neede
 A detector of finite bandwidth sees the trace only through a band. Feeding the trace spectrum
 `P(k) = ∫₀ᵀ p(y, τ) e^{i k τ} dτ` to the Gaussian band gate of `GaussianBandGate` (phase
 `e^{2 i k (τ/2)}`, so ranges are `τ/2`), the gated output at time `t` is at most
-`(∫₀ᵀ |p|) · leak a β (Δ/2)`. This is the band-limited version of the exact separation.
+`(∫₀ᵀ |p|) · leak a β (Δ/2)`. This is the band-limited version of the exact separation. The
+trace is one-way (phase `e^{i k τ}`), so the same suppression needs twice the time gap of the
+two-way radar case. The bound is per unit trace strength (it multiplies `∫ |p|`), and it bounds
+what leaks into the gate; there is no passband statement here that a signal at `t` survives.
 
 ## Main results
 
