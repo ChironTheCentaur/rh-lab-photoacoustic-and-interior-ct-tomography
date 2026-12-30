@@ -125,7 +125,7 @@ the shell `|dist z 0 - 3| < 1` while producing a continuous, integrable Kirchhof
 applies nontrivially. -/
 theorem gated_kirchhoffTrace_nonvacuous_3D :
     ∃ f : R3 → ℝ,
-      ContDiff ℝ ⊤ f ∧
+      ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f ∧
       HasCompactSupport f ∧
       (∀ z : R3, |dist z 0 - 3| < 1 → f z = 0) ∧
       IntegrableOn (kirchhoffPressure f 0) (Ioo (0 : ℝ) 5) ∧
@@ -138,8 +138,9 @@ theorem gated_kirchhoffTrace_nonvacuous_3D :
         fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3)
           ∂((volume : Measure R3).toSphere) := by
     intro s
-    have h := (hasDerivAt_id s).mul (hasDerivAt_sphereMean hb1 b.hasCompactSupport 0 s)
-    simpa [kirchhoffPressure, one_mul] using h.deriv
+    have h := (hasDerivAt_id' s).mul (hasDerivAt_sphereMean hb1 b.hasCompactSupport 0 s)
+    have h' : HasDerivAt (fun u : ℝ => u * sphereMean b 0 u) _ s := h
+    simpa [kirchhoffPressure, one_mul] using h'.deriv
   have hc1 : Continuous fun s : ℝ => sphereMean b 0 s :=
     continuous_sphereMean_comp hb1.continuous continuous_const continuous_id
   have hc2 : Continuous fun s : ℝ =>
@@ -183,9 +184,9 @@ theorem gated_kirchhoffTrace_nonvacuous_3D :
     have hkp : ∀ s ∈ Ioo (0 : ℝ) (1 / 2), kirchhoffPressure b 0 s = 4 * Real.pi := by
       intro s hs
       have hev : (fun u => u * sphereMean b 0 u) =ᶠ[nhds s] fun u => u * (4 * Real.pi) :=
-        Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hs) fun u hu => by rw [hsm u hu]
+        Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hs) fun u hu => by simp only [hsm u hu]
       unfold kirchhoffPressure
-      rw [hev.deriv_eq, ((hasDerivAt_id s).mul_const (4 * Real.pi)).deriv, one_mul]
+      rw [hev.deriv_eq, ((hasDerivAt_id' s).mul_const (4 * Real.pi)).deriv, one_mul]
     have hint_abs : IntegrableOn (fun τ => |kirchhoffPressure b 0 τ|) (Ioo (0 : ℝ) 5) :=
       hcont.abs.continuousOn.integrableOn_Icc.mono_set Ioo_subset_Icc_self
     have hmono : ∫ τ in Ioo (0 : ℝ) (1 / 2), |kirchhoffPressure b 0 τ| ≤
