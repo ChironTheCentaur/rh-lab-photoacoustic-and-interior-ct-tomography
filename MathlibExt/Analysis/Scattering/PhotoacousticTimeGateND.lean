@@ -131,7 +131,7 @@ theorem gated_kirchhoffTrace_nonvacuous_3D :
       IntegrableOn (kirchhoffPressure f 0) (Ioo (0 : ℝ) 5) ∧
       0 < ∫ τ in Ioo (0 : ℝ) 5, |kirchhoffPressure f 0 τ| := by
   let b : ContDiffBump (0 : R3) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
-  have hb1 : ContDiff ℝ 1 (b : R3 → ℝ) := b.contDiff.of_le (by simp)
+  have hb1 : ContDiff ℝ 1 (b : R3 → ℝ) := b.contDiff
   have hdfb : Continuous (fderiv ℝ (b : R3 → ℝ)) := hb1.continuous_fderiv one_ne_zero
   have hderiv : ∀ s : ℝ, kirchhoffPressure b 0 s =
       sphereMean b 0 s + s * ∫ ω : sphere (0 : R3) 1,
@@ -141,16 +141,21 @@ theorem gated_kirchhoffTrace_nonvacuous_3D :
     have h := (hasDerivAt_id s).mul (hasDerivAt_sphereMean hb1 b.hasCompactSupport 0 s)
     simpa [kirchhoffPressure, one_mul] using h.deriv
   have hc1 : Continuous fun s : ℝ => sphereMean b 0 s :=
-    continuous_sphereMean_comp b.contDiff.continuous continuous_const continuous_id
+    continuous_sphereMean_comp hb1.continuous continuous_const continuous_id
   have hc2 : Continuous fun s : ℝ =>
       ∫ ω : sphere (0 : R3) 1,
         fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3)
           ∂((volume : Measure R3).toSphere) := by
+    have hfcont : Continuous (Function.uncurry fun (s : ℝ) (ω : sphere (0 : R3) 1) =>
+        fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3)) :=
+      (hdfb.comp (continuous_const.add
+        (continuous_fst.smul (continuous_subtype_val.comp continuous_snd)))).clm_apply
+        (continuous_subtype_val.comp continuous_snd)
     have h := continuous_parametric_integral_of_continuous
       (μ := (volume : Measure R3).toSphere)
       (f := fun (s : ℝ) (ω : sphere (0 : R3) 1) =>
         fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3))
-      (by fun_prop) isCompact_univ
+      hfcont isCompact_univ
     simpa [Measure.restrict_univ] using h
   have hcont : Continuous (kirchhoffPressure b 0) := by
     have heq : kirchhoffPressure b 0 = fun s : ℝ =>
