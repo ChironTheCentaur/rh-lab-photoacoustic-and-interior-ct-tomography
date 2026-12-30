@@ -6,16 +6,18 @@ Authors: Skyler Niedzielski
 module
 
 public import MathlibExt.Analysis.Scattering.PhotoacousticKirchhoffPressureND
+public import MathlibExt.Analysis.Scattering.PhotoacousticFPRInversionThree
 public import MathlibExt.Analysis.Fourier.GaussianBandGate
 
 /-!
-# Time gating of Kirchhoff pressure traces: exact (strong Huygens) and band-limited
+# Time gating of Kirchhoff pressure traces: shell locality and band-limited gating
 
-Kirchhoff's pressure `p(y, τ) = ∂τ (τ · M f(y, τ))` at a detector `y` depends on the source `f`
-only on the sphere of radius `τ` around `y`. So a source that vanishes on the distance shell
-`{z : |dist z y - t| < Δ}` gives a trace that is exactly zero for `|τ - t| < Δ`: with infinite
-bandwidth a rectangular time gate separates it with no leakage at all (strong Huygens, used
-here only through the form of Kirchhoff's formula; no smoothness of `f` is needed).
+In `ℝ³`, Kirchhoff's formula `p(y, τ) = ∂τ (τ · M f(y, τ))` (up to `1 / 4π`) gives the physical
+acoustic wave pressure (verified in `PhotoacousticFPRInversionThree.kirchhoffPressure_wave`),
+reflecting strong Huygens' principle in 3D: the trace at a detector `y` depends on the source `f`
+only on the sphere of radius `τ` around `y`. Consequently, a source vanishing on the distance
+shell `{z : |dist z y - t| < Δ}` produces a Kirchhoff trace that is identically zero for
+`|τ - t| < Δ`: with infinite bandwidth a rectangular time gate separates it with zero leakage.
 
 A detector of finite bandwidth sees the trace only through a band. Feeding the trace spectrum
 `P(k) = ∫₀ᵀ p(y, τ) e^{i k τ} dτ` to the Gaussian band gate of `GaussianBandGate` (phase
@@ -27,14 +29,23 @@ what leaks into the gate; there is no passband statement here that a signal at `
 
 ## Main results
 
-* `sphereMean_eq_zero_of_shell`, `kirchhoffPressure_eq_zero_of_shell`: exact time-domain gating.
+* `sphereMean_eq_zero_of_shell`, `kirchhoffPressure_eq_zero_of_shell`: exact shell locality of the
+  Kirchhoff expression (corresponding to strong Huygens' principle in `ℝ³`).
 * `gated_kirchhoffTrace_le`: the band-limited gate bound.
+* `gated_kirchhoffTrace_nonvacuous_3D`: smooth compactly supported `ℝ³` witness vanishing on
+  `|dist z 0 - 3| < 1` with continuous, integrable trace and strictly positive `L¹` norm on
+  `(0, 5)`.
 
 ## Scope
 
-`kirchhoffPressure` is the repo's Kirchhoff expression (up to `1/4π`); identifying it with the
-physical pressure is `PhotoacousticDarbouxND`'s business. Integrability of the trace on
-`(0, T)` is a hypothesis.
+The shell-locality and gating lemmas below hold formally for the Kirchhoff expression
+`kirchhoffPressure f y τ = ∂τ (τ · M f(y, τ))` on any inner-product space `E`. Physically,
+`kirchhoffPressure` solves the acoustic wave equation (and reflects strong Huygens' principle)
+specifically in **3D** (`ℝ³`, proved in `PhotoacousticFPRInversionThree`); in even dimensions
+strong Huygens' principle does not hold for the wave equation, and in odd dimensions `n ≥ 5` the
+physical wave pressure involves higher radial derivatives. Integrability of the trace on `(0, T)`
+is a hypothesis (discharged for smooth compactly supported sources in
+`gated_kirchhoffTrace_nonvacuous_3D`).
 -/
 
 set_option autoImplicit false
@@ -45,6 +56,7 @@ noncomputable section
 
 open MeasureTheory Metric Set
 open MathlibExt.Analysis.Scattering.PhotoacousticKirchhoffPressureND
+open MathlibExt.Analysis.Scattering.PhotoacousticFPRInversionThree
 open MathlibExt.Analysis.Fourier.GaussianBandGate
 
 namespace MathlibExt.Analysis.Scattering.PhotoacousticTimeGateND
@@ -65,8 +77,9 @@ theorem sphereMean_eq_zero_of_shell {f : E → ℝ} {y : E} {t Δ τ : ℝ}
   exact hτt
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure] in
-/-- **Exact time gating (strong Huygens).** The Kirchhoff trace of a source vanishing on the
-distance shell `|dist z y - t| < Δ` is zero at every `τ > 0` with `|τ - t| < Δ`. -/
+/-- **Exact shell locality of the Kirchhoff trace (3D strong Huygens).** The Kirchhoff expression
+`∂τ (τ · M f(y, τ))` of a source vanishing on `|dist z y - t| < Δ` vanishes at every `τ > 0` with
+`|τ - t| < Δ`. -/
 theorem kirchhoffPressure_eq_zero_of_shell {f : E → ℝ} {y : E} {t Δ τ : ℝ}
     (hshell : ∀ z, |dist z y - t| < Δ → f z = 0) (hτ : 0 < τ) (hτt : |τ - t| < Δ) :
     kirchhoffPressure f y τ = 0 := by
@@ -105,5 +118,80 @@ theorem gated_kirchhoffTrace_le {f : E → ℝ} {y : E} {t Δ T : ℝ} (hΔ : 0 
   have := norm_gatedOutput_rangeData_le (volume.restrict (Ioo 0 T)) hg
     (measurable_id.div_const 2) ha kc hβ (by linarith) hgap
   simpa [Complex.norm_real, Real.norm_eq_abs] using this
+
+/-- **Non-vacuity witness in `ℝ³`.** A smooth compactly supported radial bump on `ℝ³` vanishes on
+the shell `|dist z 0 - 3| < 1` while producing a continuous, integrable Kirchhoff trace on
+`(0, 5)` with strictly positive `L¹` norm (`≥ 2π > 0`), showing that `gated_kirchhoffTrace_le`
+applies nontrivially. -/
+theorem gated_kirchhoffTrace_nonvacuous_3D :
+    ∃ f : R3 → ℝ,
+      ContDiff ℝ ⊤ f ∧
+      HasCompactSupport f ∧
+      (∀ z : R3, |dist z 0 - 3| < 1 → f z = 0) ∧
+      IntegrableOn (kirchhoffPressure f 0) (Ioo (0 : ℝ) 5) ∧
+      0 < ∫ τ in Ioo (0 : ℝ) 5, |kirchhoffPressure f 0 τ| := by
+  let b : ContDiffBump (0 : R3) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
+  have hb1 : ContDiff ℝ 1 (b : R3 → ℝ) := b.contDiff.of_le (by simp)
+  have hdfb : Continuous (fderiv ℝ (b : R3 → ℝ)) := hb1.continuous_fderiv one_ne_zero
+  have hderiv : ∀ s : ℝ, kirchhoffPressure b 0 s =
+      sphereMean b 0 s + s * ∫ ω : sphere (0 : R3) 1,
+        fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3)
+          ∂((volume : Measure R3).toSphere) := by
+    intro s
+    have h := (hasDerivAt_id s).mul (hasDerivAt_sphereMean hb1 b.hasCompactSupport 0 s)
+    simpa [kirchhoffPressure, one_mul] using h.deriv
+  have hc1 : Continuous fun s : ℝ => sphereMean b 0 s :=
+    continuous_sphereMean_comp b.contDiff.continuous continuous_const continuous_id
+  have hc2 : Continuous fun s : ℝ =>
+      ∫ ω : sphere (0 : R3) 1,
+        fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3)
+          ∂((volume : Measure R3).toSphere) := by
+    have h := continuous_parametric_integral_of_continuous
+      (μ := (volume : Measure R3).toSphere)
+      (f := fun (s : ℝ) (ω : sphere (0 : R3) 1) =>
+        fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3))
+      (by fun_prop) isCompact_univ
+    simpa [Measure.restrict_univ] using h
+  have hcont : Continuous (kirchhoffPressure b 0) := by
+    have heq : kirchhoffPressure b 0 = fun s : ℝ =>
+        sphereMean b 0 s + s * ∫ ω : sphere (0 : R3) 1,
+          fderiv ℝ (b : R3 → ℝ) (0 + s • (ω : R3)) (ω : R3)
+            ∂((volume : Measure R3).toSphere) := funext hderiv
+    rw [heq]
+    exact hc1.add (continuous_id.mul hc2)
+  refine ⟨b, b.contDiff, b.hasCompactSupport, ?_,
+    hcont.continuousOn.integrableOn_Icc.mono_set Ioo_subset_Icc_self, ?_⟩
+  · intro z hz
+    apply b.zero_of_le_dist
+    have h1 : -1 < dist z 0 - 3 := (abs_lt.mp hz).1
+    change (1 : ℝ) ≤ dist z 0
+    linarith
+  · have hsm : ∀ s ∈ Ioo (0 : ℝ) (1 / 2), sphereMean b 0 s = 4 * Real.pi := by
+      intro s hs
+      have h1 : ∀ ω : sphere (0 : R3) 1, b (0 + s • (ω : R3)) = 1 := fun ω => by
+        apply b.one_of_mem_closedBall
+        rw [mem_closedBall, dist_eq_norm, zero_add, sub_zero, norm_smul,
+          norm_eq_of_mem_sphere ω, mul_one, Real.norm_eq_abs, abs_of_pos hs.1]
+        change s ≤ 1 / 2
+        exact hs.2.le
+      simp only [sphereMean, h1, integral_const, smul_eq_mul, mul_one, sphere_mass]
+    have hkp : ∀ s ∈ Ioo (0 : ℝ) (1 / 2), kirchhoffPressure b 0 s = 4 * Real.pi := by
+      intro s hs
+      have hev : (fun u => u * sphereMean b 0 u) =ᶠ[nhds s] fun u => u * (4 * Real.pi) :=
+        Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hs) fun u hu => by rw [hsm u hu]
+      unfold kirchhoffPressure
+      rw [hev.deriv_eq, ((hasDerivAt_id s).mul_const (4 * Real.pi)).deriv, one_mul]
+    have hint_abs : IntegrableOn (fun τ => |kirchhoffPressure b 0 τ|) (Ioo (0 : ℝ) 5) :=
+      hcont.abs.continuousOn.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+    have hmono : ∫ τ in Ioo (0 : ℝ) (1 / 2), |kirchhoffPressure b 0 τ| ≤
+        ∫ τ in Ioo (0 : ℝ) 5, |kirchhoffPressure b 0 τ| :=
+      setIntegral_mono_set hint_abs (Filter.Eventually.of_forall fun _ => abs_nonneg _)
+        (Filter.Eventually.of_forall fun x hx => ⟨hx.1, by linarith [hx.2]⟩)
+    have hval : ∫ τ in Ioo (0 : ℝ) (1 / 2), |kirchhoffPressure b 0 τ| = 2 * Real.pi := by
+      rw [setIntegral_congr_fun measurableSet_Ioo fun τ hτ => by
+        rw [hkp τ hτ, abs_of_pos (by positivity)]]
+      rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioo_of_le (by norm_num)]
+      ring
+    linarith [Real.pi_pos]
 
 end MathlibExt.Analysis.Scattering.PhotoacousticTimeGateND

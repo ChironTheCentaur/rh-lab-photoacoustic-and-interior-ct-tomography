@@ -5,9 +5,15 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 module
 
 public import Palomar.Solution
+public import MathlibExt.Analysis.Scattering.PhotoacousticTimeGateND
 
 #print axioms PhotoacousticAndInteriorCTChallenge.photoacoustic_fpr_exact_inversion_3D
 #print axioms PhotoacousticAndInteriorCTChallenge.photoacoustic_kirchhoff_wave_equation_3D
 #print axioms PhotoacousticAndInteriorCTChallenge.interior_ct_nonuniqueness_2D
 #print axioms PhotoacousticAndInteriorCTChallenge.helgason_support_theorem_2D
 #print axioms PhotoacousticAndInteriorCTChallenge.interior_ct_unique_recovery_known_subregion_2D
+#print axioms MathlibExt.Analysis.Fourier.GaussianBandGate.norm_gatedOutput_rangeData_le
+#print axioms MathlibExt.Analysis.Fourier.GaussianBandGate.leak_opt
+#print axioms MathlibExt.Analysis.Scattering.PhotoacousticTimeGateND.kirchhoffPressure_eq_zero_of_shell
+#print axioms MathlibExt.Analysis.Scattering.PhotoacousticTimeGateND.gated_kirchhoffTrace_le
+#print axioms MathlibExt.Analysis.Scattering.PhotoacousticTimeGateND.gated_kirchhoffTrace_nonvacuous_3D
